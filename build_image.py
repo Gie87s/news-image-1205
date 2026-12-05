@@ -8,39 +8,39 @@ CARD_H = 250
 STORIES = [
     {
         "region": "AMERICAS",
-        "headline": "Nvidia chief grilled in Senate",
-        "detail": "Bipartisan senators probe his China links and personal affairs.",
+        "headline": "AI chip boss faces Senate fire",
+        "detail": "Jensen Huang admits chips slipped into China; Trump backs him.",
         "icon": "scales"
     },
     {
+        "region": "MIDDLE EAST",
+        "headline": "Iran names price to open strait",
+        "detail": "Seven demands for Hormuz; tankers hit mines, Trump mulls strikes.",
+        "icon": "boat"
+    },
+    {
         "region": "EUROPE",
-        "headline": "Russian drones strike ports",
-        "detail": "Ukrainian attack hits Temryuk port; civilians killed elsewhere.",
+        "headline": "Allies blast Russia 'fake text'",
+        "detail": "London and Paris call Moscow's forged war transcript a new low.",
         "icon": "drone"
     },
     {
         "region": "ASIA",
-        "headline": "China mulls robot 'kill switch'",
-        "detail": "Draft rules demand an emotional off-button on companion robots.",
-        "icon": "robot"
-    },
-    {
-        "region": "MIDDLE EAST",
-        "headline": "Beirut clashes hit day three",
-        "detail": "Hezbollah protests a court case over 13 explosives smugglers.",
+        "headline": "Papua clashes leave 62 dead",
+        "detail": "Indonesian police count the toll of independence riots.",
         "icon": "handshake"
     },
     {
-        "region": "SOUTH ASIA",
-        "headline": "Hasina puts off her return",
-        "detail": "Dhaka brands the ex-PM an 'unwanted guest' sheltering in India.",
-        "icon": "boat"
+        "region": "FINANCE",
+        "headline": "Lagarde lands Davos top job",
+        "detail": "Outgoing ECB chief voted World Economic Forum's next leader.",
+        "icon": "coin"
     },
     {
-        "region": "FINANCE",
-        "headline": "Bitcoin sinks 14% in a day",
-        "detail": "Encryption-cracking scare rattles crypto and banking stocks.",
-        "icon": "coin"
+        "region": "ASIA",
+        "headline": "Beijing's space intercept test",
+        "detail": "Satellite weapon tried to down a missile fired from Earth.",
+        "icon": "robot"
     }
 ]
 
@@ -184,6 +184,15 @@ def draw_card(draw, x, y, width, height, story, font_reg, font_bold, font_headli
         
     return cur_y - y
 
+def _edition_pnginfo():
+    import hashlib
+    from PIL.PngImagePlugin import PngInfo
+    digest = hashlib.md5("|".join(s["headline"] for s in STORIES).encode()).hexdigest()
+    meta = PngInfo()
+    meta.add_text("edition_date", "2026-12-05")
+    meta.add_text("headline_hash", digest)
+    return meta
+
 def build_news_image(output_path="entry.png"):
     width, height = 1024, 1024
     img = Image.new("RGB", (width, height), "#FDFBF7")
@@ -204,7 +213,7 @@ def build_news_image(output_path="entry.png"):
     draw.text((mx, my), masthead_text, fill="#1A1A1A", font=font_masthead)
     
     # Subtitle line in red
-    sub_text = "Friday, 4 December 2026 • World News Summary Edition"
+    sub_text = "Saturday, 5 December 2026 • World News Recap Edition"
     bbox_s = draw.textbbox((0, 0), sub_text, font=font_subtitle)
     sw = bbox_s[2] - bbox_s[0]
     sx = (width - sw) / 2
@@ -236,14 +245,14 @@ def build_news_image(output_path="entry.png"):
     footer_rule_y = height - 55
     draw.line([(40, footer_rule_y), (width - 40, footer_rule_y)], fill="#D3CFC9", width=1)
     
-    footer_text = "Published daily in London & New York • Vol. XXIV No. 342 • All Rights Reserved"
+    footer_text = "Published daily in London & New York • Vol. XXIV No. 343 • All Rights Reserved"
     bbox_f = draw.textbbox((0, 0), footer_text, font=font_footer)
     fw = bbox_f[2] - bbox_f[0]
     fx = (width - fw) / 2
     fy = footer_rule_y + 12
     draw.text((fx, fy), footer_text, fill="#666666", font=font_footer)
     
-    img.save(output_path, "PNG")
+    img.save(output_path, "PNG", pnginfo=_edition_pnginfo())
     print(f"Generated {output_path}")
 
 if __name__ == "__main__":
